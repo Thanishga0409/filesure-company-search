@@ -79,12 +79,14 @@ function matchName(q, n) {
   return { tier, score };
 }
 
+const isActive = c => Number(c.status === 'Active');
 const byCloseness = (a, b) => a.tier - b.tier || a.score - b.score ||
+  isActive(b.c) - isActive(a.c) ||
   b.c.incorporated.localeCompare(a.c.incorporated);
 
 function search(text) {
   if (!text) return companies.map(c => ({ c }))
-    .sort((a, b) => a.c.name.localeCompare(b.c.name) || b.c.incorporated.localeCompare(a.c.incorporated));
+    .sort((a, b) => a.c.name.localeCompare(b.c.name) || isActive(b.c) - isActive(a.c) || b.c.incorporated.localeCompare(a.c.incorporated));
 
   const num = text.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (/\d{4}|^[UL]\d{2}/.test(num)) {
@@ -106,8 +108,8 @@ function search(text) {
   const current = [], old = [];
   for (const c of companies) {
     let m = matchName(q, c.now);
-    if (m) current.push({ c, ...m, close: m.tier === 3 });
-    else if (c.before && (m = matchName(q, c.before))) old.push({ c, ...m, close: m.tier === 3, old: true });
+    if (m) current.push({ c, ...m, similar: m.tier !== 0 });
+    else if (c.before && (m = matchName(q, c.before))) old.push({ c, ...m, similar: m.tier !== 0, old: true });
   }
   return [...current.sort(byCloseness), ...old.sort(byCloseness)];
 }
@@ -120,15 +122,16 @@ function add(parent, tag, text, className) {
   return el;
 }
 
-function card({ c, old, close }) {
+function card({ c, old, close, similar }) {
   const el = add($('results'), 'article', '', 'card');
   add(el, 'h2', c.name);
   if (old) add(el, 'p', 'Earlier called ' + c.old_name, 'old');
-  if (close) add(el, 'span', 'Close match', 'close');
+  if (similar) add(el, 'span', 'Similar name', 'tag');
+  if (close) add(el, 'span', 'Close match', 'tag');
   const meta = add(el, 'p', '', 'meta');
   add(meta, 'span', c.company_number);
   add(meta, 'span', c.state);
-  add(meta, 'span', c.status);
+  add(meta, 'span', c.status, 'status ' + c.status.toLowerCase().replaceAll(' ', '-'));
   add(meta, 'span', 'Started ' + c.incorporated.slice(0, 4));
   if (c.old_name && !old) add(meta, 'span', 'Old name: ' + c.old_name);
 }
@@ -169,6 +172,8 @@ function render() {
 
 const reset = () => { shown = PAGE; render(); };
 $('q').addEventListener('input', reset);
+$('search').addEventListener('click', reset);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { reset(); e.target.blur(); } });
 $('state').addEventListener('change', reset);
 $('status').addEventListener('change', reset);
 $('clear').addEventListener('click', () => { $('state').value = $('status').value = ''; reset(); });

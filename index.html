@@ -7,17 +7,26 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+  <div class="bar">
+    <a class="brand" href="https://filesure.in">FILESURE</a>
+    <a class="outline" href="https://filesure.in">Visit filesure.in</a>
+  </div>
+</header>
 <main>
-  <h1>FileSure company search</h1>
+  <h1>Find the right company, <span>quickly.</span></h1>
   <label for="q">Company name, old name or company number</label>
-  <input id="q" type="search" autocomplete="off" spellcheck="false">
+  <div class="searchbox">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Company name or number">
+    <button id="search" type="button">Search</button>
+  </div>
   <div class="filters">
     <label>State <select id="state"><option value="">All states</option></select></label>
     <label>Status <select id="status"><option value="">All statuses</option></select></label>
     <button id="clear" type="button" hidden>Clear filters</button>
   </div>
   <div id="intro">
-    <p>Search by current name, earlier name or company number. Try one:</p>
+    <p>Search by current name, earlier name or company number. Try:</p>
     <button type="button" class="example">Manthan Logistics</button>
     <button type="button" class="example">Harbourly Electricals</button>
     <button type="button" class="example">U16488TG1997PTC100685</button>
