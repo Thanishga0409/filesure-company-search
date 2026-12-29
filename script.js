@@ -35,22 +35,26 @@ function distance(a, b) {
 // Splits a name into its words and its legal ending (used for matching only)
 function split(name, typing) {
   const words = name.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
-  let isPrivate = false, hasEnding = false;
+  let isPrivate = false, hasEnding = false, typo = false;
   while (words.length > 1) {
     const w = words.at(-1);
-    const like = full => w === full || (w.length >= 5 && distance(w, full) <= 1) || (typing && w.length >= 3 && full.startsWith(w));
+    const like = full => {
+      if (w === full || (typing && w.length >= 3 && full.startsWith(w))) return true;
+      if (w.length < 5 || distance(w, full) > 1) return false;
+      return (typo = true);
+    };
     if (w === 'pvt' || like('private')) isPrivate = true;
     else if (!(w === 'ltd' || like('limited'))) break;
     hasEnding = true;
     words.pop();
   }
-  return { words, ending: hasEnding ? (isPrivate ? 'private' : 'public') : '' };
+  return { words, typo, ending: hasEnding ? (isPrivate ? 'private' : 'public') : '' };
 }
 
 // tier 0 exact, 1 partial, 2 spelling mistake, 3 different legal ending. null = no match
 function matchName(q, n) {
   let tier, score = 0;
-  if (q.words.join('') === n.words.join('')) tier = 0;
+  if (q.words.join('') === n.words.join('')) tier = q.words.join(' ') === n.words.join(' ') ? 0 : 2;
   else {
     const left = [...n.words];
     tier = 1;
@@ -75,14 +79,26 @@ function matchName(q, n) {
     }
     score += left.length * 2;
   }
+  if (q.typo && tier < 2) tier = 2;
   if (q.ending && q.ending !== n.ending) tier = 3;
   return { tier, score };
 }
 
 const isActive = c => Number(c.status === 'Active');
+// Full name as compared for an exact match: Pvt = Private, Ltd = Limited
+const canon = s => s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim()
+  .replace(/\bpvt\b/g, 'private').replace(/\bltd\b/g, 'limited');
+const nameLabel = (typed, name, tier) =>
+  canon(typed) === canon(name) ? 'Exact Match' : tier >= 2 ? 'Close Match' : 'Partial Match';
+
 const byCloseness = (a, b) => a.tier - b.tier || a.score - b.score ||
   isActive(b.c) - isActive(a.c) ||
   b.c.incorporated.localeCompare(a.c.incorporated);
+
+// Current names: Exact, then Partial (all equal), then Close (closest first)
+const rank = r => r.label === 'Exact Match' ? 0 : r.label === 'Partial Match' ? 1 : 2;
+const byLabel = (a, b) => rank(a) - rank(b) || (rank(a) === 2 ? byCloseness(a, b) :
+  isActive(b.c) - isActive(a.c) || b.c.incorporated.localeCompare(a.c.incorporated));
 
 function search(text) {
   if (!text) return companies.map(c => ({ c }))
@@ -90,14 +106,14 @@ function search(text) {
 
   const num = text.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (/\d{4}|^[UL]\d{2}/.test(num)) {
-    const exact = companies.filter(c => c.company_number === num).map(c => ({ c }));
+    const exact = companies.filter(c => c.company_number === num).map(c => ({ c, label: 'Exact Match' }));
     const close = [];
     for (const c of companies) {
       if (c.company_number === num || num.length < 4) continue;
-      if (c.company_number.includes(num)) close.push({ c, tier: 1, score: c.company_number.indexOf(num), close: true });
+      if (c.company_number.includes(num)) close.push({ c, tier: 1, score: c.company_number.indexOf(num), close: true, label: 'Close Match' });
       else if (!exact.length && num.length >= 18) {
         const d = distance(num, c.company_number);
-        if (d <= 2) close.push({ c, tier: 2, score: d, close: true });
+        if (d <= 2) close.push({ c, tier: 2, score: d, close: true, label: 'Close Match' });
       }
     }
     return [...exact, ...close.sort(byCloseness)];
@@ -108,10 +124,10 @@ function search(text) {
   const current = [], old = [];
   for (const c of companies) {
     let m = matchName(q, c.now);
-    if (m) current.push({ c, ...m, similar: m.tier !== 0 });
-    else if (c.before && (m = matchName(q, c.before))) old.push({ c, ...m, similar: m.tier !== 0, old: true });
+    if (m) current.push({ c, ...m, label: nameLabel(text, c.name, m.tier) });
+    else if (c.before && (m = matchName(q, c.before))) old.push({ c, ...m, label: 'Previous Name Match', old: true });
   }
-  return [...current.sort(byCloseness), ...old.sort(byCloseness)];
+  return [...current.sort(byLabel), ...old.sort(byCloseness)];
 }
 
 function add(parent, tag, text, className) {
@@ -122,18 +138,16 @@ function add(parent, tag, text, className) {
   return el;
 }
 
-function card({ c, old, close, similar }) {
+function card({ c, old, label }) {
   const el = add($('results'), 'article', '', 'card');
   add(el, 'h2', c.name);
-  if (old) add(el, 'p', 'Earlier called ' + c.old_name, 'old');
-  if (similar) add(el, 'span', 'Similar name', 'tag');
-  if (close) add(el, 'span', 'Close match', 'tag');
+  if (c.old_name) add(el, 'p', 'Previous name: ' + c.old_name, old ? 'old' : 'previous');
+  if (label) add(el, 'span', label, 'tag');
   const meta = add(el, 'p', '', 'meta');
   add(meta, 'span', c.company_number);
   add(meta, 'span', c.state);
   add(meta, 'span', c.status, 'status ' + c.status.toLowerCase().replaceAll(' ', '-'));
   add(meta, 'span', 'Started ' + c.incorporated.slice(0, 4));
-  if (c.old_name && !old) add(meta, 'span', 'Old name: ' + c.old_name);
 }
 
 function noMatch(text, hidden, filtered) {

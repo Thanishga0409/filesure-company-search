@@ -24,6 +24,7 @@ button{cursor:pointer;color:var(--accent)}
 .card h2{font-size:1.05rem;margin:0 0 4px}
 .card p{margin:4px 0 0}
 .old{color:var(--old);font-weight:700}
+.previous{color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--muted);font-size:.92rem}
 .status{font-weight:700}
 .status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:6px}
