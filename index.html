@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FileSure company search</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>FileSure company search</h1>
+  <label for="q">Company name, old name or company number</label>
+  <input id="q" type="search" autocomplete="off" spellcheck="false">
+  <div class="filters">
+    <label>State <select id="state"><option value="">All states</option></select></label>
+    <label>Status <select id="status"><option value="">All statuses</option></select></label>
+    <button id="clear" type="button" hidden>Clear filters</button>
+  </div>
+  <div id="intro">
+    <p>Search by current name, earlier name or company number. Try one:</p>
+    <button type="button" class="example">Manthan Logistics</button>
+    <button type="button" class="example">Harbourly Electricals</button>
+    <button type="button" class="example">U16488TG1997PTC100685</button>
+  </div>
+  <p id="count" role="status">Loading companies…</p>
+  <div id="results"></div>
+  <button id="more" type="button" hidden>Show 20 more</button>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
