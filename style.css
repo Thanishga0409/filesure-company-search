@@ -36,3 +36,12 @@ button{cursor:pointer;color:var(--accent)}
 .group{font-size:1rem;margin:20px 0 8px}
 #more{width:100%}
 .demo{margin:32px 0 0;text-align:center;color:var(--muted);font-size:.8rem}
+
+/* Soft lavender wash below the header */
+:root{--tint:#f1e8f8}
+@media (prefers-color-scheme:dark){:root{--tint:#261d31}}
+body{background:linear-gradient(var(--tint) 66px,var(--bg) 440px) top/100% 440px no-repeat var(--bg)}
+.search-icon{flex:none;align-self:center;margin-left:8px;color:var(--muted)}
+.searchbox input{padding-left:4px}
+@media (max-width:480px){.searchbox{gap:6px;padding:6px}.search-icon{margin-left:4px}.searchbox input{padding-inline:0;text-overflow:ellipsis}#search{padding-inline:12px}}
+@media (max-width:480px){.searchbox input::placeholder{font-size:.9rem}}
