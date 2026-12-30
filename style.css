@@ -5,7 +5,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Arial,Helvetica,sans-serif}
 header{background:var(--card);border-bottom:1px solid var(--line)}
 .bar{max-width:960px;margin:auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{color:var(--accent);font-weight:800;font-size:1.5rem;letter-spacing:.02em;text-decoration:none}
+.brand{color:#a860b9;font-weight:800;font-size:1.5rem;letter-spacing:.02em;text-decoration:none}
 .outline{color:var(--accent);border:1px solid var(--brand);border-radius:8px;padding:8px 14px;text-decoration:none}
 main{max-width:752px;margin:auto;padding:32px 16px 48px}
 h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.15;letter-spacing:-.02em;text-align:center;margin:0 0 24px}
@@ -35,3 +35,4 @@ button{cursor:pointer;color:var(--accent)}
 .tag{display:inline-block;border:1px solid var(--old);color:var(--old);border-radius:999px;padding:0 8px;margin-right:6px;font-size:.8rem}
 .group{font-size:1rem;margin:20px 0 8px}
 #more{width:100%}
+.demo{margin:32px 0 0;text-align:center;color:var(--muted);font-size:.8rem}

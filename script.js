@@ -152,8 +152,14 @@ function card({ c, old, label }) {
 
 function noMatch(text, hidden, filtered) {
   const box = add($('results'), 'div', '', 'card');
+  if (text && hidden) {
+    add(box, 'h2', hidden === 1
+      ? '1 matching company found, but it does not match your selected filters.'
+      : `${hidden} matching companies found, but none match your selected filters.`);
+    add(box, 'p', 'Try changing the state or status filter.');
+    return;
+  }
   add(box, 'h2', text ? `No company matches “${text}”` : 'No company matches these filters');
-  if (hidden) add(box, 'p', `${hidden} ${hidden === 1 ? 'match is' : 'matches are'} hidden by your filters.`);
   const list = add(box, 'ul');
   const tips = text ? ['Check the spelling', 'Use fewer words', 'Try the company number'] : [];
   if (filtered) tips.push('Clear the filters');
